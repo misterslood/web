@@ -6,6 +6,42 @@ const sections = [
 const escape = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const image = p => `<img src="${escape(p.image)}" loading="lazy" alt="${escape(p.alt)}">`
 
+const isVideo = url => /\.(mp4|webm)(?:[?#]|$)/i.test(url)
+function showcase(projects){
+  const items = []
+  for(const p of projects){
+    if(p.slideshow===false) continue
+    const video = p.video || (isVideo(p.link) ? p.link : null)
+    if(video && !isVideo(video)) throw Error('Expected MP4 or WebM for '+p.id)
+    if(p.media && !Array.isArray(p.media)) throw Error('Expected media array for '+p.id)
+    for(const src of new Set([video||p.image,...(p.media||[])])){
+      if(typeof src!=='string' || !/^(?:\/[\w./-]+|https:\/\/[^\s"<>]+)$/i.test(src) ||
+        src.startsWith('//') || src.includes('..') || !/\.(?:webp|png|jpe?g|gif|avif|svg|mp4|webm)(?:[?#]|$)/i.test(src))
+        throw Error('Unsupported media for '+p.id)
+      items.push({src,p})
+    }
+  }
+  if(!items.length) return {slides:'',controls:'',assets:[]}
+  const slides = items.map(({src,p},i)=>{
+    const still = isVideo(src) ? p.image : src
+    const clip = isVideo(src) ? `<video muted playsinline loop preload="none" data-clip="${escape(src)}"></video>` : ''
+    return `<div class="shot${i?'':' current'}" data-id="${p.id}" data-title="${escape(p.title)}">
+      <img ${i?'data-src':'src'}="${escape(still)}" alt="">${clip}</div>`
+  }).join('\n')
+  const first = items[0].p
+  const buttons = items.length>1 || isVideo(items[0].src) ? `<div class="transport" hidden>
+    <button type="button" data-step="-1" aria-label="Previous slide">‹</button>
+    <button type="button" data-toggle aria-label="Pause slideshow"></button>
+    <button type="button" data-step="1" aria-label="Next slide">›</button></div>` : ''
+  return {
+    slides:'<div class="reel" aria-hidden="true">'+slides+'</div>',
+    controls:`<div class="showcase" role="group" aria-label="Featured work">
+      <a class="caption" href="/work#${first.id}">${escape(first.title)}</a>
+      <small class="counter">01 / ${String(items.length).padStart(2,'0')}</small>${buttons}</div>`,
+    assets:items.map(item=>item.src)
+  }
+}
+
 export function render(entries){
   const projects = entries.filter(p=>!p.draft)
   for (const p of projects){
@@ -27,6 +63,6 @@ export function render(entries){
   const filters = [['all','All'],...active].map(([key,title])=>`<button type="button" data-kind="${key}" aria-pressed="${key==='all'}">${title}</button>`).join('')
   const tiles = projects.map(p=>`<a class="tile" id="${p.id}" data-group="${p.category}" href="${escape(p.link||p.image)}"${p.link?'':' aria-haspopup="dialog"'}>
     ${image(p)}<div><h2>${escape(p.title)} ${arrow}</h2><p>${escape(p.caption)}</p></div></a>`).join('\n')
-  const dialogs = projects.filter(p=>!p.link).map(p=>`<dialog id="detail-${p.id}" aria-label="${escape(p.title)}"><button type="button" aria-label="Close artwork">×</button>${image(p)}<div><h2>${escape(p.title)}</h2><p>${escape(p.description||p.caption)}</p><small>${escape(p.credit)}</small></div></dialog>`).join('\n')
-  return {disciplines,gallery:`<div class="filters" aria-label="Filter projects" role="group" hidden>${filters}</div><div class="grid">${tiles}</div>${dialogs}`}
+  const dialogs = projects.filter(p=>!p.link).map(p=>`<dialog id="detail-${p.id}" aria-label="${escape(p.title)}"><button type="button" aria-label="Close artwork">×</button>${p.video?`<video controls playsinline preload="none" poster="${escape(p.image)}" src="${escape(p.video)}"></video>`:image(p)}<div><h2>${escape(p.title)}</h2><p>${escape(p.description||p.caption)}</p><small>${escape(p.credit)}</small></div></dialog>`).join('\n')
+  return {...showcase(projects),disciplines,gallery:`<div class="filters" aria-label="Filter projects" role="group" hidden>${filters}</div><div class="grid">${tiles}</div>${dialogs}`}
 }

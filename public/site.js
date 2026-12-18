@@ -54,6 +54,7 @@ if (filters) {
       e.preventDefault()
       dialog.showModal()
     }
+    dialog.onclose = () => dialog.querySelector('video')?.pause()
     dialog.querySelector('button').onclick = () => dialog.close()
     dialog.onclick = e => { if (e.target === dialog) dialog.close() }
   }
@@ -82,3 +83,67 @@ if (form) form.onsubmit = async e => {
     button.disabled = false
   }
 }
+function setupReel(reel){
+  const shots = [...reel.children]
+  const controls = document.querySelector('.showcase')
+  const caption = controls.querySelector('.caption')
+  const counter = controls.querySelector('.counter')
+  const buttons = controls.querySelector('.transport')
+  if(!buttons) return
+  const toggle = buttons.querySelector('[data-toggle]')
+  const pair = n=>String(n).padStart(2,'0')
+  let index=0, timer, visible=true, paused=reduced.matches
+  function prepare(n){
+    const image=shots[n].querySelector('img')
+    if(image.dataset.src){
+      image.src=image.dataset.src
+      delete image.dataset.src
+    }
+  }
+  function sync(){
+    clearTimeout(timer)
+    const running = !paused && visible && !document.hidden
+    toggle.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow')
+    toggle.classList.toggle('paused',paused)
+    const clip=shots[index].querySelector('video')
+    if(!running){clip?.pause();return}
+    if(clip){
+      clip.muted=true
+      if(!clip.src) clip.src=clip.dataset.clip
+      clip.play().then(()=>clip.classList.add('playing')).catch(()=>clip.classList.remove('playing'))
+    }
+    if(shots.length>1){
+      prepare((index+1)%shots.length)
+      timer=setTimeout(()=>move(1),clip?10000:6500)
+    }
+  }
+  function move(step){
+    const previous=shots[index]
+    previous.querySelector('video')?.pause()
+    previous.classList.remove('current')
+    index=(index+step+shots.length)%shots.length
+    prepare(index)
+    const next=shots[index]
+    const video=next.querySelector('video')
+    if(video?.readyState) video.currentTime=0
+    next.classList.add('current')
+    caption.textContent=next.dataset.title
+    caption.href='/work#'+next.dataset.id
+    counter.textContent=pair(index+1)+' / '+pair(shots.length)
+    sync()
+  }
+  buttons.hidden=false
+  buttons.querySelectorAll('[data-step]').forEach(button=>{
+    button.hidden=shots.length===1
+    button.onclick=()=>move(Number(button.dataset.step))
+  })
+  toggle.onclick=()=>{paused=!paused;sync()}
+  reduced.addEventListener?.('change',()=>{paused=reduced.matches;sync()})
+  document.addEventListener('visibilitychange',sync)
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(reel)
+  }
+  sync()
+}
+const reel=document.querySelector('.reel')
+if(reel) setupReel(reel)
