@@ -64,7 +64,7 @@ footer{padding-block:30px;border-top:1px solid #ffffff26;color:#bbc2c7;font-size
 
 .hero{padding-block:108px 104px;min-height:100svh}
 .bio{width:min(40vw,510px)}
-.bio h1{width:min(100%,clamp(278px,30vw,435px));margin-bottom:26px;animation:openMark .65s ease-out both;transform-origin:left center}
+.bio h1{width:min(100%,clamp(278px,30vw,435px));margin-bottom:26px;transform-origin:left center}
 .bio h1 svg{width:100%;height:auto;display:block}
 .bio p{font-size:clamp(17px,1.38vw,22px);line-height:1.55;max-width:26em;text-wrap:pretty;margin:0 0 1em}
 .bio p+p{color:#d1dade}
@@ -76,7 +76,7 @@ footer{padding-block:30px;border-top:1px solid #ffffff26;color:#bbc2c7;font-size
 @media(max-width:760px){
  .hero{padding-block:clamp(210px,34svh,340px) 96px;background:linear-gradient(#0009,transparent 17%,#02060b44 28%,#02070bed 48%,#02070b 62%),url(/ronin.jpg) 78% top/auto 54% no-repeat}
  .bio{width:100%}.bio h1{width:min(73vw,300px);margin-bottom:20px}
- .bio p{font-size:16px;max-width:30em}.home header{justify-content:center}
+ .bio p{font-size:16px;max-width:30em}
 }
 @media(prefers-reduced-motion:reduce){.bio h1{animation:none}}
 
@@ -117,13 +117,29 @@ footer small{font-size:inherit}
 }
 @media(prefers-reduced-motion:reduce){.still img{transition:none}}
 
-/* Keep horizontal slide-ins inside the viewport. */
+
+/* Keep the navigation and page width stable across different page heights. */
+html{scrollbar-gutter:stable;--travel:clamp(14px,2vw,32px)}
+html.backwards{--travel:clamp(-32px,-2vw,-14px)}
 body{overflow-x:clip}
-nav a{position:relative}
-nav a[aria-current=page]{border-color:transparent}
-nav a[aria-current=page]::after{
- content:"";position:absolute;bottom:-2px;left:0;right:0;height:2px;
- background:var(--accent);animation:tab-line .32s ease-out both
+header{view-transition-name:masthead}
+@view-transition{navigation:auto}
+@keyframes page-in{
+ from{opacity:0;transform:translateX(var(--travel))}
+ to{opacity:1;transform:translateX(0)}
 }
-@keyframes tab-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:reduce){nav a[aria-current=page]::after{animation:none}}
+@keyframes page-out{
+ from{opacity:1}
+ to{opacity:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-group(root),::view-transition-group(masthead){animation-duration:800ms}
+ ::view-transition-old(root){animation:page-out 800ms cubic-bezier(.4,0,.2,1) both}
+ ::view-transition-new(root){animation:page-in 800ms cubic-bezier(.4,0,.2,1) both}
+ ::view-transition-old(masthead),::view-transition-new(masthead){animation-duration:450ms}
+ html:not(.has-navigated) .bio h1{animation:openMark .7s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+ ::view-transition-old(*){display:none}
+}
