@@ -61,3 +61,21 @@ footer{padding-block:30px;border-top:1px solid #ffffff26;color:#bbc2c7;font-size
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 .mark{width:clamp(96px,13vw,142px);color:white}.mark svg{width:100%;height:auto;display:block}.mark:hover{opacity:.85}@media(max-width:420px){nav{gap:14px;font-size:15px}.mark{max-width:30vw}}
+
+.hero{padding-block:108px 104px;min-height:100svh}
+.bio{width:min(40vw,510px)}
+.bio h1{width:min(100%,clamp(278px,30vw,435px));margin-bottom:26px;animation:openMark .65s ease-out both;transform-origin:left center}
+.bio h1 svg{width:100%;height:auto;display:block}
+.bio p{font-size:clamp(17px,1.38vw,22px);line-height:1.48;max-width:26em;text-wrap:pretty;margin:0 0 1em}
+.bio p+p{color:#d1dade}
+.bio .cta{margin-top:6px}
+.mark{width:clamp(110px,11vw,148px)}
+.home header{justify-content:flex-end}
+.home .mark{display:none}
+@keyframes openMark{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+@media(max-width:760px){
+ .hero{padding-block:clamp(210px,34svh,340px) 96px;background:linear-gradient(#0009,transparent 17%,#02060b44 28%,#02070bed 48%,#02070b 62%),url(/ronin.jpg) 78% top/auto 54% no-repeat}
+ .bio{width:100%}.bio h1{width:min(73vw,300px);margin-bottom:20px}
+ .bio p{font-size:16px;max-width:30em}.home header{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.bio h1{animation:none}}
