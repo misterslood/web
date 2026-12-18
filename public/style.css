@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--accent:#ff723d;--pad:6vw;color-scheme:dark;scroll-behavior:smooth}
+:root{--accent:#80e1da;--pad:6vw;color-scheme:dark;scroll-behavior:smooth}
 body{margin:0;background:#0c1013;color:#faf8f4;font:17px/1.5 Arial,Helvetica,sans-serif}
 h1,h2,p{margin:0}
 h1,h2{line-height:1;letter-spacing:-.055em}
@@ -51,7 +51,7 @@ input:not([hidden]),textarea{display:block;border:1px solid #ffffff61;border-rad
 form p[role]{font-size:16px;margin:16px 0 0;min-height:26px}
 footer{padding-block:30px;border-top:1px solid #ffffff26;color:#bbc2c7;font-size:15px}
 @media(max-width:760px){
- header{height:82px}.mark img{width:44px}
+ header{height:82px}
  .hero{align-items:end;padding:130px var(--pad) 106px;background:linear-gradient(#0009,transparent 20%,#02060b22 34%,#02070bce 66%,#02070bf7),url(/ronin.jpg) 78% top/auto 72% no-repeat}
  .bio{margin:0}.bio h1{font-size:clamp(54px,14vw,86px)}.bio p{margin:1em 0 1.3em;max-width:18em}
  .caption{font-size:10px;gap:8px}.edge{bottom:3%}
@@ -60,3 +60,4 @@ footer{padding-block:30px;border-top:1px solid #ffffff26;color:#bbc2c7;font-size
  .tile p{font-size:14px}.contact-body{display:block;padding-block:130px 54px}.page-title{padding-block:120px 42px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+.mark{width:clamp(96px,13vw,142px);color:white}.mark svg{width:100%;height:auto;display:block}.mark:hover{opacity:.85}@media(max-width:420px){nav{gap:14px;font-size:15px}.mark{max-width:30vw}}
