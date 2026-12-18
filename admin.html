@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slade Schneiter | Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#1c302e;font:15px/1.5 Arial,sans-serif}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:transparent;border:1px solid #ccd4ce;border-radius:8px;font-weight:600;font-size:14px;padding:10px 16px}button:hover{background:#d6ece5;color:#18302b}button:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #45ad98}aside{background:#102c2b;color:white;width:222px;position:fixed;inset:0 auto 0 0;padding:40px 20px;display:flex;flex-direction:column;gap:6px}
+.logo{margin:0 0 50px 15px;font:italic 31px/1.08 Georgia}.logo b{display:block;font-style:normal}.logo small{display:block;font:11px Arial;letter-spacing:4px;color:#95d5c1;margin-top:15px}
+aside button{text-align:left;border:0;font-weight:400;color:#cadbd8;padding:13px 16px;font-size:15px}
+aside button.active{background:#234541;color:#aff0d7}aside i{font-style:normal;display:inline-block;width:29px}
+aside footer{margin-top:auto;padding:16px 10px;color:#9dc5bd;font-size:13px}main{margin-left:222px;padding:0 5vw 64px;max-width:1500px}header,.row,.bar,.strip,.item{display:flex;align-items:center;gap:12px}header{height:90px;border-bottom:1px solid #dadfd8;margin-bottom:48px}header span,.grow{flex:1;min-width:0}header span,small,.muted{color:#617673;font-size:13px}.primary{background:#146453;color:white;border-color:transparent}.primary:hover{background:#0b473d;color:white}
+h1,h2,p{margin:0}h1,h2{font:normal 46px/1.1 Georgia;letter-spacing:-1.5px}h2{font-size:32px}h3{font-size:18px;margin:0 0 6px}p{margin-top:8px}.bar{margin:26px 0 15px;flex-wrap:wrap}
+input,textarea,select{background:white;border:1px solid #ced7d1;padding:11px 12px;border-radius:7px;max-width:100%;width:100%;font-weight:400}textarea{min-height:94px;resize:vertical}.bar input{width:230px}.bar select{width:auto}.list,.panel{border:1px solid #dce0d9;background:white;border-radius:14px;overflow:hidden}.panel{padding:24px;margin-top:20px}.item{gap:20px;padding:19px 22px;border-bottom:1px solid #e6e9e5}.item:last-child{border:0}.item img{width:142px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;background:#132322}.item b{font-size:18px}.item small{display:block}.badge{background:#e6f4ec;color:#20604e;padding:4px 10px;border-radius:40px;font-size:12px}.amber{background:#fff1d5;color:#79510b}.plain{border:0;padding:7px}.danger{color:#9a3737}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px;margin-top:24px}.media{background:white;padding:8px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.media img,.media video,.cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:8px;background:#122b2b}
+dialog{background:#f6f6f1;color:inherit;width:min(720px,96vw);border:none;border-radius:14px;padding:25px;max-height:92vh}dialog::backdrop{background:#071c1cc4}label{font-weight:600;display:block;margin:16px 0;font-size:14px}label input,label textarea,label select{margin-top:5px}input[type=checkbox]{width:auto;accent-color:#146453}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pair label{margin-bottom:0}.strip{flex-wrap:wrap;padding:10px 0}.strip img,.strip video{object-fit:cover;width:76px;height:48px;border-radius:5px}.strip input{width:150px}.actions{position:sticky;bottom:-25px;background:#f6f6f1;padding:14px 0;border-top:1px solid #ddd;margin-top:24px}.msg{white-space:pre-wrap;overflow-wrap:anywhere}#toast{position:fixed;bottom:20px;right:20px;background:#102c2b;color:white;padding:12px 20px;border-radius:8px}#toast:empty{display:none}
+@media(max-width:830px){aside{width:auto;position:static;flex-direction:row;overflow:auto;padding:12px}aside button{white-space:nowrap;padding:8px}aside footer,.logo,aside i{display:none}main{margin:0;padding:0 4vw 45px}header{margin-bottom:25px;height:76px;gap:6px}header button{padding:9px}h1{font-size:34px}.item{padding:12px;gap:10px;flex-wrap:wrap}.item img{width:92px}.item .grow{min-width:110px}.bar input{width:100%}.item .badge{font-size:11px}.pair{display:block}dialog{padding:16px}.actions{bottom:-16px}button{padding:9px 11px}.row{flex-wrap:wrap}}
+</style>
+<aside><div class="logo">Slade<b>Schneiter</b><small>STUDIO</small></div><button data-page="Projects"><i>&#9638;</i>Projects</button><button data-page="Media"><i>&#9635;</i>Media</button><button data-page="Homepage"><i>&#8962;</i>Homepage</button><button data-page="Inbox"><i>&#9993;</i>Inbox</button><button data-page="Settings"><i>&#9881;</i>Settings</button><footer>sladeschneiter.com<br>Portfolio editor</footer></aside>
+<main><header><span id="status">Loading your portfolio...</span><button id="preview">Preview</button><button class="primary" id="publish">Publish</button></header><div id="view"></div></main>
+<dialog id="edit"></dialog><dialog id="picker"></dialog><dialog id="review"></dialog><div role="status" id="toast"></div>
+<script>
+const localMode=location.hostname==='127.0.0.1',demo=window.sampleData, $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const view=$('#view'),edit=$('#edit'),picker=$('#picker'),review=$('#review')
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let state,revision,pending,tab='Projects',dirty=false,saving=false,timer
+const demoFiles=window.sampleFiles||{}
+const src=x=>esc(demo?demoFiles[x]||'':x?.startsWith('/media/')?'/admin'+x:x)
+const movie=x=>/\.(mp4|webm)$/i.test(x)
+const thumb=x=>movie(x)?'<video muted playsinline preload="metadata" src="'+src(x)+'"></video>':'<img alt="" src="'+src(x)+'">'
+function notice(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',4000)}
+async function api(path,body){
+ const res=await fetch('/admin/'+path,body?{method:'POST',body,headers:{'X-Studio':'1','Content-Type':body.type||'application/json'}}:{})
+ if(!res.ok)throw Error((await res.text()).slice(0,200)||'Request failed')
+ return res.json()
+}
+function updateStatus(){
+ $('#status').textContent=(demo?'Demo  /  ':localMode?'Local only  /  ':'')+(dirty?'Unsaved edits':pending?'Unpublished changes':demo?'Sample portfolio':'Up to date')
+ $('#publish').textContent=demo?'Simulate publish':localMode?'Publish locally':'Publish'
+}
+async function save(publish=false){
+ if(saving)throw Error('Please wait for the current save.')
+ saving=true
+ const snapshot=JSON.stringify(state)
+ try{
+ if(!state)throw Error('Still loading')
+ const result=demo?{revision:revision+1,pending:!publish}:await api('save',JSON.stringify({state,revision,publish}))
+ revision=result.revision;pending=result.pending;dirty=JSON.stringify(state)!==snapshot
+ updateStatus()
+ notice(demo?'Demo only. Changes last until you reload.':publish?(localMode?'Published locally only':'Portfolio published'):'Draft saved')
+ }finally{saving=false}
+}
+const categories={animation:'3D Animation',games:'Game Dev'}
+const field=(name,label,value='',type='text')=>'<label>'+label+(type==='area'?'<textarea name="'+name+'">'+esc(value)+'</textarea>':'<input type="'+type+'" name="'+name+'" value="'+esc(value)+'">')+'</label>'
+function cards(){
+ view.innerHTML='<div class="row"><div class="grow"><h1>Projects</h1><p class="muted">Manage the work on your portfolio.</p></div><button class="primary" id="new">+ New project</button></div><div class="bar"><input type="search" id="search" placeholder="Search projects" aria-label="Search projects"><select id="filter" aria-label="Category"><option value="">All categories</option><option value="animation">3D Animation</option><option value="games">Game Dev</option></select><div class="grow"></div><small id="count"></small></div><div class="list" id="list"></div>'
+ function update(){
+ const items=state.projects.filter(p=>(!$('#filter').value||p.category===$('#filter').value)&&p.title.toLowerCase().includes($('#search').value.toLowerCase()))
+ $('#count').textContent=items.length+' projects'
+ $('#list').innerHTML=items.map(p=>'<div class="item">'+thumb(p.image)+'<div class="grow"><b>'+esc(p.title)+'</b><small>'+categories[p.category]+'</small></div><span class="badge '+(p.draft?'amber':'')+'">'+(p.draft?'Hidden':'Visible')+'</span><div><button class="plain" data-move="-1" aria-label="Move up">&uarr;</button><button class="plain" data-move="1" aria-label="Move down">&darr;</button></div><button data-edit>Edit</button></div>').join('')||'<div class="item">No projects found.</div>'
+ all('.item').forEach((el,i)=>{
+ if(!items[i])return
+ el.querySelector('[data-edit]').onclick=()=>editor(items[i])
+ el.querySelectorAll('[data-move]').forEach(b=>b.onclick=async()=>{
+ const a=state.projects,j=a.indexOf(items[i]),k=a.indexOf(items[i+Number(b.dataset.move)])
+ if(k<0)return
+ ;[a[j],a[k]]=[a[k],a[j]]
+ dirty=true;update();await save()
+ })
+ })
+ }
+ $('#search').oninput=$('#filter').onchange=update;$('#new').onclick=()=>editor();update()
+}
+function library(){
+ const map=new Map(state.library.map(f=>[f.src,f.name]))
+ for(const p of state.projects)for(const f of [p.image,p.video,p.previewVideo,...(p.media||[])])if(f&&!map.has(f))map.set(f,f.split('/').pop())
+ return [...map].map(([src,name])=>({src,name}))
+}
+function browse(container,title,accept,onPick){
+ const files=library().filter(f=>accept==='all'||movie(f.src)===(accept==='video'))
+ container.innerHTML='<div class="row"><h2 class="grow">'+title+'</h2><button class="primary" data-add>+ Upload</button>'+(onPick?'<button data-back>Cancel</button>':'')+'</div><p class="muted">JPG, PNG, WebP, MP4 or WebM &middot; Up to 50 MB per file</p><input type="file" hidden accept="'+(accept==='video'?'video/mp4,video/webm':accept==='image'?'image/jpeg,image/png,image/webp':'image/jpeg,image/png,image/webp,video/mp4,video/webm')+'"><div class="grid">'+files.map(f=>'<button class="media" title="'+esc(f.name)+'">'+thumb(f.src)+esc(f.name)+'</button>').join('')+'</div>'
+ const input=container.querySelector('input'),add=container.querySelector('[data-add]')
+ if(onPick)container.querySelector('[data-back]').onclick=()=>picker.close()
+ container.querySelectorAll('.media').forEach((b,i)=>b.onclick=()=>{
+ if(onPick){onPick(files[i].src);picker.close()}
+ else inspect(files[i].src,files[i].name)
+ })
+ add.onclick=()=>input.click()
+ input.onchange=async()=>{
+ const f=input.files[0];if(!f)return
+ const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm'}[f.type]
+ if(!ext||f.size>52428800||!f.size||accept!=='all'&&!f.type.startsWith(accept+'/'))return alert('Select a supported file under 50 MB.')
+ add.disabled=true;add.textContent='Uploading...'
+ try{
+ const url=demo?'/media/'+crypto.randomUUID()+'.'+ext:(await api('upload',f)).src
+ if(demo)demoFiles[url]=URL.createObjectURL(f)
+ state.library.unshift({src:url,name:f.name});dirty=true;await save()
+ if(onPick){onPick(url);picker.close()}else browse(container,title,accept,onPick)
+ }finally{add.disabled=false;add.textContent='+ Upload'}
+ }
+}
+function inspect(x,title){
+ review.innerHTML='<div class="row"><b class="grow">'+esc(title)+'</b><button>Close</button></div>'+(movie(x)?'<video controls playsinline style="width:100%;max-height:70vh" src="'+src(x)+'"></video>':'<img style="width:100%" src="'+src(x)+'">')
+ review.querySelector('button').onclick=()=>review.close();review.showModal()
+}
+review.onclose=()=>review.innerHTML=''
+function choose(kind,callback){browse(picker,'Select media',kind,callback);picker.showModal()}
+function editor(original){
+ const p=original?structuredClone(original):{id:'project-'+crypto.randomUUID(),category:'animation',date:new Date().toISOString().slice(0,10),media:[],labels:[]}
+ p.media??=[];p.labels??=[]
+ const check=(name,label,yes)=>'<label><input name="'+name+'" type="checkbox" '+(yes?'checked':'')+'> '+label+'</label>'
+ edit.innerHTML='<form><div class="row"><h2 class="grow">'+(original?'Edit project':'New project')+'</h2><button type="button" id="cancel">Cancel</button></div>'+field('title','Project title',p.title)+'<div class="pair"><label>Category<select name="category"><option value="animation">3D Animation</option><option value="games">Game Dev</option></select></label>'+field('date','Project date',p.date,'date')+'</div>'+field('caption','Short caption',p.caption)+field('link','Link to a game or external project (optional)',p.link)+'<small>With a link, the card opens that address. Leave it empty to open a gallery.</small>'+field('description','Gallery description',p.description,'area')+field('credit','Credits',p.credit)+'<div id="assets"></div>'+field('alt','Cover image description',p.alt)+check('portraitMedia','Keep vertical footage in frame',p.portraitMedia)+check('slideshow','Include in homepage slideshow',p.slideshow!==false)+check('draft','Hide this project after publishing',p.draft)+'<div class="row actions">'+(original?'<button type="button" class="danger" id="remove">Remove</button>':'')+'<div class="grow"></div><button type="submit" class="primary">Save draft</button></div></form>'
+ const form=edit.querySelector('form')
+ form.elements.category.value=p.category;form.elements.title.required=true
+ $('#cancel').onclick=()=>edit.close()
+ if(original)$('#remove').onclick=async()=>{
+ if(!confirm('Remove this project from the draft? The public site changes only when you publish.'))return
+ state.projects=state.projects.filter(q=>q.id!==original.id);dirty=true;edit.close();cards();await save()
+ }
+ function assets(){
+ const el=$('#assets')
+ el.innerHTML=''
+ function slot(label,x,kind,assign,index){
+ const div=document.createElement('div');div.className='strip'
+ div.innerHTML=(x?thumb(x):'')+'<b class="grow">'+label+'</b>'+(index!=null&&x?'<input aria-label="Media label" placeholder="Label" value="'+esc(p.labels[index])+'">':'')+'<button type="button">'+(x?'Replace':'Choose')+'</button>'+(x&&kind!=='image'?'<button type="button" aria-label="Remove media">&times;</button>':'')
+ const [select,del]=div.querySelectorAll('button')
+ select.onclick=()=>choose(kind,v=>{assign(v);assets()})
+ if(del)del.onclick=()=>{assign('');assets()}
+ if(div.querySelector('input'))div.querySelector('input').oninput=e=>p.labels[index]=e.target.value
+ el.append(div)
+ }
+ slot('Cover image',p.image,'image',v=>p.image=v,p.video?null:0)
+ slot('Full video',p.video,'video',v=>p.video=v,0)
+ slot('Homepage preview',p.previewVideo,'video',v=>p.previewVideo=v)
+ p.media.forEach((x,i)=>slot('Extra '+(i+1),x,'all',v=>{if(v)p.media[i]=v;else{p.media.splice(i,1);p.labels.splice(i+1,1)}},i+1))
+ const add=document.createElement('button');add.type='button';add.textContent='+ Gallery item';add.onclick=()=>choose('all',v=>{if([p.video||p.image,...p.media].includes(v))return alert('Already in this gallery.');p.media.push(v);assets()});el.append(add)
+ }
+ assets()
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ if(!p.image)return alert('Choose a cover first.')
+ Object.assign(p,Object.fromEntries(new FormData(form)))
+ for(const k of ['draft','slideshow','portraitMedia'])p[k]=form.elements[k].checked
+ p.title=p.title.trim();p.link=p.link.trim()
+ if(!p.title)return alert('Enter a title.')
+ if(p.link&&!/^https:\/\/[^\s<>"]+$/i.test(p.link)&&!['/cubev3','/collider'].includes(p.link))return alert('Use a complete HTTPS address.')
+ if(original)state.projects[state.projects.indexOf(original)]=p
+ else state.projects.unshift(p)
+ dirty=true;updateStatus();edit.close();cards();await save()
+ }
+ edit.showModal()
+}
+async function openTab(name){
+ tab=name
+ all('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===tab))
+ if(tab==='Projects')return cards()
+ if(tab==='Media')return browse(view,'Media library','all')
+ view.innerHTML='<h1>'+tab+'</h1>'
+ if(tab==='Inbox'){
+ const messages=demo?[]:await api('inbox')
+ if(tab!=='Inbox')return
+ view.innerHTML+=messages.map(m=>'<article class="panel"><h3>'+esc(m.name)+'</h3><small>'+esc(m.email)+' &middot; '+esc(m.received)+' UTC</small><p class="msg">'+esc(m.message)+'</p></article>').join('')||'<p class="panel">'+(demo?'The demo does not connect to your private inbox.':'No inquiries yet.')+'</p>'
+ return
+ }
+ const fields=tab==='Homepage'?{role:'Professional title',intro:'Introduction',skills:'Skills',animation:'3D Animation',games:'Game Dev'}:{email:'Public contact email',handle:'Social handle',studio:'Footer credit'}
+ view.innerHTML+='<form class="panel">'+Object.entries(fields).map(([k,v])=>field(k,v,state.settings[k],['intro','skills','games','animation'].includes(k)?'area':'text')).join('')+'<button class="primary">Save draft</button></form>'
+ const f=view.querySelector('form')
+ f.oninput=e=>{state.settings[e.target.name]=e.target.value;dirty=true;updateStatus()}
+ f.onsubmit=async e=>{e.preventDefault();await save()}
+}
+$('#publish').onclick=async()=>{
+ if(!state||saving)return
+ if(!confirm(demo?'Simulate publishing in this tab only?':localMode?'Update the local portfolio only?':'Publish all current edits, including removals and visibility changes, to the public site?'))return
+ await save(true)
+}
+$('#preview').onclick=async()=>{
+ if(demo){
+ review.innerHTML='<div class="row"><h2 class="grow">Work preview</h2><button>Close</button></div><p>'+esc(state.settings.intro)+'</p><div class="grid">'+state.projects.filter(p=>!p.draft).map(p=>'<article>'+thumb(p.image)+'<b>'+esc(p.title)+'</b><p class="muted">'+esc(p.caption)+'</p></article>').join('')+'</div>'
+ review.querySelector('button').onclick=()=>review.close();review.showModal()
+ }else{
+ const win=window.open('about:blank','_blank')
+ try{if(dirty)await save();if(win){win.opener=null;win.location.replace('/admin/preview/index')}else location.href='/admin/preview/index'}catch(e){win?.close();throw e}
+ }
+}
+window.addEventListener('beforeunload',e=>{if(dirty||saving){e.preventDefault();e.returnValue=true}})
+window.addEventListener('unhandledrejection',e=>alert(e.reason.message||'Could not complete action.'))
+async function init(){
+ const d=demo?{draft:demo,revision:0,pending:false}:await api('state')
+ state=d.draft;revision=d.revision;pending=d.pending
+ all('[data-page]').forEach(b=>b.onclick=()=>openTab(b.dataset.page))
+ updateStatus();openTab(tab)
+ if(demo)notice('Demo only. Reload to reset.')
+}
+init()
+</script></html>

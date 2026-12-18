@@ -1,0 +1,15 @@
+{
+  "title": "Rōnin",
+  "category": "animation",
+  "date": "2026-12-18",
+  "image": "/ronin.jpg",
+  "alt": "A swordsman crosses the temple courtyard in black and white",
+  "caption": "Temple Standoff · 3D animation and studies",
+  "description": "How long can I hold the moment before a duel? I used a slow walk, a still camera and the space between the swordsmen to build tension in this Blender short.",
+  "credit": "Animation by Slade Schneiter · December 2026",
+  "previewVideo": "/temple-preview.mp4",
+  "video": "/temple.mp4",
+  "media": ["/island.mp4", "/walk.mp4", "/night.webp", "/ronin.jpg"],
+  "labels": ["Temple Standoff", "Temple island", "Walk study", "Night sky", "Courtyard"],
+  "portraitMedia": true
+}
