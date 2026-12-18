@@ -66,7 +66,7 @@ footer{padding-block:30px;border-top:1px solid #ffffff26;color:#bbc2c7;font-size
 .bio{width:min(40vw,510px)}
 .bio h1{width:min(100%,clamp(278px,30vw,435px));margin-bottom:26px;animation:openMark .65s ease-out both;transform-origin:left center}
 .bio h1 svg{width:100%;height:auto;display:block}
-.bio p{font-size:clamp(17px,1.38vw,22px);line-height:1.48;max-width:26em;text-wrap:pretty;margin:0 0 1em}
+.bio p{font-size:clamp(17px,1.38vw,22px);line-height:1.55;max-width:26em;text-wrap:pretty;margin:0 0 1em}
 .bio p+p{color:#d1dade}
 .bio .cta{margin-top:6px}
 .mark{width:clamp(110px,11vw,148px)}
@@ -79,3 +79,15 @@ footer{padding-block:30px;border-top:1px solid #ffffff26;color:#bbc2c7;font-size
  .bio p{font-size:16px;max-width:30em}.home header{justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.bio h1{animation:none}}
+
+.bio h1{margin-bottom:15px}
+.role{width:min(100%,clamp(278px,30vw,435px));text-align:center;color:var(--accent);text-transform:uppercase;letter-spacing:.24em;font-size:clamp(13px,1.1vw,18px);font-weight:700;margin:0 0 26px}
+.email{color:var(--accent);font-weight:600;font-size:clamp(17px,1.55vw,25px);overflow-wrap:anywhere}
+.email:hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
+footer{gap:16px 28px;flex-wrap:wrap;font-size:15px}
+footer small{font-size:inherit}
+@media(max-width:760px){
+ .role{width:min(73vw,300px);margin-bottom:20px}
+ .contact-body form{margin-top:35px}
+ footer{align-items:start;flex-direction:column}
+}
