@@ -1,0 +1,8 @@
+{
+  "title": "Cube Game",
+  "category": "games",
+  "image": "/cubev3.svg",
+  "caption": "WASD to move · Keyboard required",
+  "link": "/cubev3",
+  "order": 1
+}

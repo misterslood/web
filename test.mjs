@@ -22,3 +22,17 @@ await send({...ok,message:'a'.repeat(17000)},413)
 await send(ok,429,()=>false)
 await send(ok,503,()=>{throw Error()})
 console.log('Page assets and 8 submission checks passed')
+import {render} from './src/gallery.mjs'
+const entry={id:'old',title:'Old',image:'/old.jpg',category:'games',date:'2025-01-01'}
+const {gallery,disciplines}=render([entry,
+  {...entry,id:'draft',draft:true,date:'2030-11-30'},
+  {...entry,id:'fresh',title:'A & B',date:'2026-01-01',image:'/new.jpg'},
+  {...entry,id:'undated',date:undefined}])
+assert(gallery.indexOf('id="fresh"')<gallery.indexOf('id="old"'))
+assert(gallery.indexOf('id="old"')<gallery.indexOf('id="undated"'))
+assert(!gallery.includes('id="draft"'))
+assert(disciplines.includes('/new.jpg') && !disciplines.includes('/old.jpg'))
+assert(gallery.includes('A &amp; B'))
+assert.throws(()=>render([{...entry,date:'2026-02-30'}]))
+assert.throws(()=>render([{...entry,link:'javascript:alert(1)'}]))
+console.log('Gallery ordering, highlights, drafts and validation passed')

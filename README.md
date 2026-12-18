@@ -23,3 +23,21 @@ SELECT received, name, email, message FROM inquiries ORDER BY id DESC LIMIT 50;
 ```
 
 No email notification or public read endpoint. Delete messages in Data Studio when no longer needed. The endpoint accepts three submissions per ten minutes per hashed client IP. Limits expire separately from messages. See [Data Studio](https://developers.cloudflare.com/durable-objects/observability/data-studio/).
+
+## Posting a project
+
+Add a cover under `public/` and one file such as `projects/night-shift.json`. Use lowercase letters, digits and hyphens for the filename. Commit both together to the production branch when ready. The build regenerates Work and the Home highlights automatically.
+
+```json
+{
+  "title": "Night Shift",
+  "category": "animation",
+  "date": "2026-12-19",
+  "image": "/night-shift.webp",
+  "alt": "A railway platform lit by a single lamp",
+  "caption": "Lighting and animation",
+  "description": "A short study of light passing through fog."
+}
+```
+
+Use `animation` or `games`. Set the date to the day of posting. Higher numeric `order` wins ties on the same day. Undated entries come last. Add `"link": "https://…"` for a film or playable demo. Without a link the card opens the large artwork and description. A true `draft` flag hides the entry from the gallery, though source and images remain public. Future dates sort first immediately. The opening hero stays curated separately.
