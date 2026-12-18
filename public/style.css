@@ -116,3 +116,14 @@ footer small{font-size:inherit}
  .filters{font-size:15px;flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.still img{transition:none}}
+
+/* Keep horizontal slide-ins inside the viewport. */
+body{overflow-x:clip}
+nav a{position:relative}
+nav a[aria-current=page]{border-color:transparent}
+nav a[aria-current=page]::after{
+ content:"";position:absolute;bottom:-2px;left:0;right:0;height:2px;
+ background:var(--accent);animation:tab-line .32s ease-out both
+}
+@keyframes tab-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){nav a[aria-current=page]::after{animation:none}}
