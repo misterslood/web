@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+:root{--accent:#ff723d;--pad:6vw;color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:#0c1013;color:#faf8f4;font:17px/1.5 Arial,Helvetica,sans-serif}
+h1,h2,p{margin:0}
+h1,h2{line-height:1;letter-spacing:-.055em}
+h1{font-size:clamp(62px,8.6vw,152px);line-height:.91;letter-spacing:-.074em}
+h2{font-size:clamp(30px,3.6vw,70px)}
+a,button{color:inherit;text-decoration:none;transition:color .2s,background .2s}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+a:hover,span{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
+header,.edge,footer,.section-title,.outro{display:flex;align-items:center;justify-content:space-between;padding-inline:var(--pad)}
+header{position:absolute;inset:0 0 auto;height:110px;z-index:2}
+.mark{display:flex}
+nav{display:flex;gap:clamp(22px,3.6vw,72px);font-size:clamp(16px,1.42vw,24px);font-weight:bold;text-shadow:0 2px 8px #0009}
+nav a{padding:8px 0;border-bottom:2px solid transparent}
+nav [aria-current]{border-color:var(--accent)}
+.hero,.contact-body{position:relative;display:flex;align-items:center;min-height:max(660px,100svh);padding:130px var(--pad);background:linear-gradient(#02060a88,transparent 27%,transparent 68%,#02070cd9),linear-gradient(90deg,#02050980,transparent 69%),url(/ronin.jpg) 60% center/cover}
+.bio{margin-left:2vw}
+.bio p,.contact-body p{font-size:clamp(18px,1.6vw,28px);max-width:21em;line-height:1.45;margin:1.4em 0;color:#ebedf0;text-wrap:balance}
+.cta,.section-title a{display:inline-flex;align-items:center;gap:22px;font-weight:bold}
+.cta{padding:14px 24px;background:var(--accent);color:#110e0b;border:0;border-radius:4px}
+.cta:hover{background:#fff;color:#111}
+.cta:disabled{opacity:.6}
+.edge{position:absolute;bottom:5%;left:0;right:0}
+.edge>a:first-child{display:grid;place-items:center;width:40px;height:40px;transform:rotate(90deg)}
+.caption{display:flex;align-items:center;gap:14px;font:600 12px/1.4 monospace;text-transform:uppercase;letter-spacing:.13em;text-shadow:0 1px 5px black}
+i{width:30px;height:1px;background:var(--accent)}
+.section-title,.outro{padding-block:6vw;gap:24px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,1fr)}
+.tile{position:relative;display:flex;align-items:end;overflow:hidden;aspect-ratio:16/9;padding:3vw;isolation:isolate}
+.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s}
+.tile:after{content:"";background:linear-gradient(transparent 35%,#030608e8);z-index:-1}
+.tile:hover img{transform:scale(1.045)}
+.tile h2 svg{transform:rotate(-45deg)}
+.tile p,dialog p{margin-top:.7em;color:#e3e4e7}
+.feature{grid-column:1/-1;aspect-ratio:3.1}
+.page-title{padding:150px var(--pad) 5vw}
+dialog{color:inherit;padding:0;width:min(94vw,1280px);border:0;background:#101419}
+dialog::backdrop{background:#000d}
+dialog img{width:100%;display:block}
+dialog div{padding:30px;max-width:760px}
+dialog small{display:block;margin-top:1em;color:#bbb}
+dialog button{position:absolute;top:10px;right:10px;border:0;border-radius:100%;background:#000c;width:46px;height:46px;font-size:28px}
+.contact-body{background:linear-gradient(90deg,#03090cb5,#03090cf2),url(/ronin.jpg) center/cover;justify-content:space-between;gap:5vw}
+.contact-body h1{font-size:clamp(62px,7vw,120px)}
+form{width:min(100%,520px)}
+label{display:block;margin-bottom:22px;font-weight:bold}
+input:not([hidden]),textarea{display:block;border:1px solid #ffffff61;border-radius:4px;background:#0b1116c9;color:white;padding:12px;width:100%;margin-top:7px;font-weight:400;resize:vertical}
+form p[role]{font-size:16px;margin:16px 0 0;min-height:26px}
+footer{padding-block:30px;border-top:1px solid #ffffff26;color:#bbc2c7;font-size:15px}
+@media(max-width:760px){
+ header{height:82px}.mark img{width:44px}
+ .hero{align-items:end;padding:130px var(--pad) 106px;background:linear-gradient(#0009,transparent 20%,#02060b22 34%,#02070bce 66%,#02070bf7),url(/ronin.jpg) 78% top/auto 72% no-repeat}
+ .bio{margin:0}.bio h1{font-size:clamp(54px,14vw,86px)}.bio p{margin:1em 0 1.3em;max-width:18em}
+ .caption{font-size:10px;gap:8px}.edge{bottom:3%}
+ .section-title,.outro{padding-block:44px}
+ .grid{display:block}.tile{aspect-ratio:1.42;padding:6vw}.tile img{object-position:72% center}
+ .tile p{font-size:14px}.contact-body{display:block;padding-block:130px 54px}.page-title{padding-block:120px 42px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}

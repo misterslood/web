@@ -1,14 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home Page</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home — Slade Schneiter</title>
+<meta name="description" content="Slade Schneiter, a Phoenix-based artist exploring 3D animation, games and interactive graphics.">
+<link rel="icon" href="/sign.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js" defer></script>
 </head>
-<body>
-    <h1>Welcome to My Website</h1>
-    <p>Go to the <a href="cubev3.html">Cube Game</a></p>
-	<p>Go to the <a href="collider.html">Collider</a></p>
-	<p>A collection of works by Slade Schneiter</p>
-</body>
-</html>
+<body class="home">
+<header>
+<a class="mark" href="/" aria-label="Slade Schneiter home"><img src="/sign.svg" alt="" width="58" height="44"></a>
+<nav aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/work">Work</a><a href="/contact">Contact</a></nav>
+</header>
+<main><section class="hero">
+<div class="bio">
+<h1>Slade<br>Schneiter<span>.</span></h1>
+<p>I’m a 3D artist and game developer based in Phoenix, Arizona.</p>
+<a class="cta" href="/work">View work <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a>
+</div>
+<div class="edge"><a href="#projects" aria-label="Scroll to projects"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a><a class="caption" href="/work#ronin">Rōnin <i></i> AI concept art</a></div>
+</section>
+<section id="projects">
+<div class="section-title"><h2>Interactive work</h2><a href="/work">All work <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a></div>
+<div class="grid"><a class="tile" href="/cubev3"><img src="/cubev3.svg" loading="lazy" alt=""><div><h2>Cube Game <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></h2><p>WASD to move · Keyboard required</p></div></a>
+<a class="tile" href="/collider"><img src="/collider.svg" loading="lazy" alt=""><div><h2>Collider <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></h2><p>Click or tap to spawn shapes</p></div></a></div>
+</section>
+<section class="outro"><h2>Have a project in mind?</h2><a class="cta" href="/contact">Get in touch <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></a></section></main>
+<footer><small>© 2026 Slade Schneiter</small><a href="https://github.com/misterslood">GitHub ↗</a></footer>
+</body></html>
