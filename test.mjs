@@ -52,6 +52,13 @@ assert.equal(film.gallery.match(/<dialog /g).length,1)
 assert.equal(film.gallery.match(/<video /g).length,2)
 assert(film.gallery.includes('>Study</button>'))
 assert(film.slides.includes('shot portrait'))
+const ronin=render([{...JSON.parse(readFileSync('projects/ronin.json','utf8')),id:'ronin'}])
+for(const name of ['temple','island','walk']){
+  assert(existsSync('public/'+name+'.webp'))
+  assert(ronin.gallery.includes('poster="/'+name+'.webp" src="/'+name+'.mp4"'))
+}
+assert.equal(ronin.slides.match(/class="backdrop"/g).length,4)
+assert(!ronin.gallery.includes('poster="/ronin.jpg"'))
 
 const silent=render([{...entry,video:'/film.mp4',previewVideo:'/silent.mp4'}])
 assert.deepEqual(silent.assets,['/silent.mp4'])

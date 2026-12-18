@@ -7,6 +7,12 @@ const escape = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('
 const image = p => `<img src="${escape(p.image)}" loading="lazy" alt="${escape(p.alt)}">`
 
 const isVideo = url => /\.(mp4|webm)(?:[?#]|$)/i.test(url)
+const posters = new Map([
+  ['/temple.mp4','/temple.webp'],
+  ['/temple-preview.mp4','/temple.webp'],
+  ['/island.mp4','/island.webp'],
+  ['/walk.mp4','/walk.webp']
+])
 function showcase(projects){
   const items = []
   for(const p of projects){
@@ -25,10 +31,13 @@ function showcase(projects){
   }
   if(!items.length) return {slides:'',controls:'',assets:[]}
   const slides = items.map(({src,p},i)=>{
-    const still = isVideo(src) ? p.image : src
+    const portrait = p.portraitMedia && src!==p.image
+    const still = isVideo(src) ? (posters.get(src) || p.image) : src
+    const img = (url,cls)=>`<img class="${cls}" ${i?'data-src':'src'}="${escape(url)}" alt="">`
     const clip = isVideo(src) ? `<video muted playsinline loop preload="none" data-clip="${escape(src)}"></video>` : ''
-    return `<div class="shot${i?'':' current'}${p.portraitMedia && src!==p.image?' portrait':''}" data-id="${p.id}" data-title="${escape(p.title)}">
-      <img ${i?'data-src':'src'}="${escape(still)}" alt="">${clip}</div>`
+    const foreground = portrait && clip && still===p.image ? '' : img(still,'foreground')
+    return `<div class="shot${i?'':' current'}${portrait?' portrait':''}" data-id="${p.id}" data-title="${escape(p.title)}">
+      ${portrait?img(p.image,'backdrop'):''}${foreground}${clip}</div>`
   }).join('\n')
   const first = items[0].p
   const buttons = items.length>1 || isVideo(items[0].src) ? `<div class="transport" hidden>
@@ -73,7 +82,7 @@ export function render(entries,settings={}){
     const frames = sources.map((src,i)=>{
       const attrs = i?'hidden':''
       return isVideo(src)
-        ? `<video ${attrs} controls playsinline preload="none" aria-label="${labels[i]}" poster="${escape(p.image)}" src="${escape(src)}"></video>`
+        ? `<video ${attrs} controls playsinline preload="none" aria-label="${labels[i]}"${posters.has(src)?` poster="${posters.get(src)}"`:''} src="${escape(src)}"></video>`
         : `<img ${attrs} loading="lazy" src="${escape(src)}" alt="${src===p.image?escape(p.alt):labels[i]}">`
     }).join('')
     return `<dialog id="detail-${p.id}" aria-label="${escape(p.title)}"><button type="button" aria-label="Close artwork">×</button>${picker}<section class="frames">${frames}</section><div><h2>${escape(p.title)}</h2><p>${escape(p.description||p.caption)}</p><small>${escape(p.credit)}</small></div></dialog>`

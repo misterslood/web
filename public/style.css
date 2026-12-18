@@ -187,8 +187,9 @@ dialog video{display:block;width:100%;max-height:70vh;background:black}
 @media(max-width:420px){.counter{display:none}}
 @media(prefers-reduced-motion:reduce){.shot,.shot video{transition:none}}
 
-.portrait{background:#080e14}
-.portrait::before{content:"";position:absolute;inset:-5%;background:url(/ronin.jpg) center/cover;filter:blur(24px);opacity:.42}
+.portrait{background:#080e14;overflow:hidden}
+.portrait img.backdrop{object-fit:cover;object-position:center;transform:scale(1.15);filter:blur(24px);opacity:.42}
+.portrait:has(video.playing) .foreground{visibility:hidden}
 .portrait video,.portrait img{object-fit:contain;object-position:82% center}
 @media(max-width:760px){.portrait video,.portrait img{object-position:center}}
 dialog>button{z-index:2}

@@ -49,10 +49,17 @@ if (filters) {
   }
   for(const tile of tiles.filter(t=>t.hasAttribute('aria-haspopup'))){
     const dialog = document.getElementById('detail-'+tile.id)
+    function loadFrame(frame){
+      if(frame?.tagName==='VIDEO' && !frame.poster && frame.preload==='none'){
+        frame.preload='auto'
+        frame.load()
+      }
+    }
     tile.onclick = e => {
       if(e.ctrlKey || e.metaKey || e.shiftKey) return
       e.preventDefault()
       dialog.showModal()
+      loadFrame(dialog.querySelector('.frames video:not([hidden])'))
     }
     const choices = [...dialog.querySelectorAll('.picker button')]
     const frames = [...dialog.querySelector('.frames').children]
@@ -61,6 +68,7 @@ if (filters) {
         frames.forEach((frame,i)=>{
           if(i!==index) frame.pause?.()
           frame.hidden=i!==index
+          if(i===index) loadFrame(frame)
           choices[i].setAttribute('aria-pressed',String(i===index))
         })
       }
@@ -105,8 +113,7 @@ function setupReel(reel){
   const pair = n=>String(n).padStart(2,'0')
   let index=0, timer, visible=true, paused=reduced.matches
   function prepare(n){
-    const image=shots[n].querySelector('img')
-    if(image.dataset.src){
+    for(const image of shots[n].querySelectorAll('img[data-src]')){
       image.src=image.dataset.src
       delete image.dataset.src
     }
