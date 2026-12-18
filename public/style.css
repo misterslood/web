@@ -186,3 +186,21 @@ dialog video{display:block;width:100%;max-height:70vh;background:black}
 }
 @media(max-width:420px){.counter{display:none}}
 @media(prefers-reduced-motion:reduce){.shot,.shot video{transition:none}}
+
+.portrait{background:#080e14}
+.portrait::before{content:"";position:absolute;inset:-5%;background:url(/ronin.jpg) center/cover;filter:blur(24px);opacity:.42}
+.portrait video,.portrait img{object-fit:contain;object-position:82% center}
+@media(max-width:760px){.portrait video,.portrait img{object-position:center}}
+dialog>button{z-index:2}
+.picker{display:flex;flex-wrap:wrap;gap:6px;padding:14px 64px 14px 14px}
+.picker button{position:static;width:auto;height:auto;padding:7px 12px;border-radius:20px;font-size:14px;background:#ffffff12}
+.picker button[aria-pressed=true]{background:var(--accent);color:#071117}
+.frames{background:#050709}
+.frames [hidden]{display:none}
+.frames img,.frames video{height:min(64svh,800px);object-fit:contain}
+dialog div{padding:20px 26px}
+
+#cheers img,.shot[data-id="cheers"] img,.still[data-filter="games"] img[src$="cheers.svg"]{object-position:68% center}
+@media(max-width:760px){
+ .shot[data-id="cheers"] img{object-position:74% center}
+}

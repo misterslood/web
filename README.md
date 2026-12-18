@@ -1,43 +1,21 @@
-# Slade Schneiter portfolio
+# Slade Schneiter Studio
 
-Three static pages and a Cloudflare Worker with a private SQLite-backed Durable Object inbox. The two existing Three.js demos remain at their original paths. The Rōnin image is generated concept artwork. Replace public/ronin.jpg with a wide still to change it.
+For the Windows editor, read START-HERE.txt. Only run one local instance in each project folder. The launcher binds to loopback and opens a private session. Do not share the session link.
 
-## Preview and test
-Use Node 22 or newer. Run `node build.mjs`, `node test.mjs`, then `npx wrangler dev`. Local messages stay local. Test /, /work, /contact and the two demo links. A production deploy is not needed for local testing.
+## Cloudflare setup for the existing web Worker
 
-## Cloudflare Workers Builds
-Change the existing web Worker's commands before merging this branch.
+1. Back up your current Worker configuration and existing content. Use the included project files on a development branch. Keep your current custom domains. Do not upload private local data, messages or secrets.
+2. The INBOX Durable Object namespace uses separate SQLite objects for individual uploads. No R2 subscription is required.
+3. Set ADMIN_PASSWORD as a Worker secret using a password manager to generate at least 32 random ASCII characters. Never put it in the repository. The dashboard stays locked if the secret is missing or under 24 characters. Use HTTPS only and enable Always Use HTTPS on your domains. Restrict access to the admin path on every enabled hostname where practical. Avoid caching admin or media routes. Basic sign-in uses the browser credential prompt. Use a private browser window and close all private windows to end that session.
+4. Use Node 22 or newer. Set the build command to node build.mjs and deployment command to npx wrangler deploy. Run node test.mjs and node studio-test.mjs after the build. The build creates src/generated.mjs and dist. The Worker renders Home, Work and Contact and delegates static files to ASSETS. A static-only upload cannot run the dashboard.
+5. Test on an isolated Worker with separate storage before deploying to production. Visit /admin/ and use the username slade with the secret. Confirm anonymous access is denied. Save a draft, check Preview and verify an incognito visitor still sees the previous version. Publish a sample, check video seeking, hide the sample and publish again. Verify the contact form and Inbox.
+6. When ready, deploy to the production Worker. From that point edit at /admin/ on your live domain. Public changes are made by the Publish button without Git commits or rebuilds.
 
-- Build command — `node build.mjs`
-- Deploy command — `npx wrangler deploy`
-- Root — repository root
-- Production branch — main
+## Storage and privacy
 
-The checked-in wrangler.jsonc supplies the name, compatibility date, Worker entry point, asset directory and SQLite migration. Keep the existing custom domains. The previous cp command only copied HTML and will break this site.
+The initial project list comes from projects/*.json. The first dashboard save creates a draft in Durable Object storage. The first publication establishes the hosted content snapshot. Once this exists, project JSON edits do not replace it. Back up storage separately from the source repository. A code rollback alone will not roll back content.
 
-## Reading messages
-After submitting a test inquiry on the deployed site, open Cloudflare Durable Objects, the Inbox namespace for web, then Data Studio for the object named portfolio. Open the inquiries table or run:
+Uploaded files are stored in individual SQLite-backed Durable Objects and served through the Worker. Public media URLs are checked against the current published projects. Files bundled under public/ are always accessible by URL even when removed from the grid. Never put confidential files there. Previously published files may have been downloaded. Unused uploads are retained. Changing visibility does not delete data. Durable Object and Worker usage can incur charges.
 
-```sql
-SELECT received, name, email, message FROM inquiries ORDER BY id DESC LIMIT 50;
-```
+The Windows launcher uses .studio-local instead of Cloudflare. For cloud testing use npx wrangler dev after building with a local .dev.vars secret. Cloudflare emulation uses its own storage. The admin page is served from the Worker. Do not open admin.html directly.
 
-No email notification or public read endpoint. Delete messages in Data Studio when no longer needed. The endpoint accepts three submissions per ten minutes per hashed client IP. Limits expire separately from messages. See [Data Studio](https://developers.cloudflare.com/durable-objects/observability/data-studio/).
-
-## Posting a project
-
-Add a cover under `public/` and one file such as `projects/night-shift.json`. Use lowercase letters, digits and hyphens for the filename. Commit both together to the production branch when ready. The build regenerates Work and the Home highlights automatically.
-
-```json
-{
-  "title": "Night Shift",
-  "category": "animation",
-  "date": "2026-12-19",
-  "image": "/night-shift.webp",
-  "alt": "A railway platform lit by a single lamp",
-  "caption": "Lighting and animation",
-  "description": "A short study of light passing through fog."
-}
-```
-
-Use `animation` or `games`. Set the date to the day of posting. Higher numeric `order` wins ties on the same day. Undated entries come last. Add `"link": "https://…"` for a film or playable demo. Without a link the card opens the large artwork and description. A true `draft` flag hides the entry from the gallery, though source and images remain public. Future dates sort first immediately. Home cycles through published Work covers, newest first. A still gets 6.5 seconds and a muted video gets 10 seconds. Set "video" to a local path such as "/clips/scene.mp4" or an HTTPS MP4/WebM URL to replace a slide with a clip. The cover remains its fallback. Direct MP4/WebM links also work. YouTube and Vimeo page links keep their cover. Use "media": ["/extra.webp", "/detail.webm"] for additional slides or "slideshow": false to keep a project on Work only. Store local media in public/.

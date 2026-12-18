@@ -54,12 +54,23 @@ if (filters) {
       e.preventDefault()
       dialog.showModal()
     }
-    dialog.onclose = () => dialog.querySelector('video')?.pause()
+    const choices = [...dialog.querySelectorAll('.picker button')]
+    const frames = [...dialog.querySelector('.frames').children]
+    choices.forEach((button,index)=>{
+      button.onclick=()=>{
+        frames.forEach((frame,i)=>{
+          if(i!==index) frame.pause?.()
+          frame.hidden=i!==index
+          choices[i].setAttribute('aria-pressed',String(i===index))
+        })
+      }
+    })
+    dialog.onclose = () => frames.forEach(frame=>frame.pause?.())
     dialog.querySelector('button').onclick = () => dialog.close()
     dialog.onclick = e => { if (e.target === dialog) dialog.close() }
   }
 }
-const form = document.querySelector('form')
+const form = location.pathname.startsWith('/admin/preview/')?null:document.querySelector('form')
 if (form) form.onsubmit = async e => {
   e.preventDefault()
   const button = form.querySelector('button')
@@ -128,7 +139,7 @@ function setupReel(reel){
     if(video?.readyState) video.currentTime=0
     next.classList.add('current')
     caption.textContent=next.dataset.title
-    caption.href='/work#'+next.dataset.id
+    caption.href=(location.pathname.startsWith('/admin/preview/')?'/admin/preview/work#':'/work#')+next.dataset.id
     counter.textContent=pair(index+1)+' / '+pair(shots.length)
     sync()
   }

@@ -1,3 +1,5 @@
+import {mediaRequest} from './media.mjs'
+import {studio,initial,saveVersion} from './studio.mjs'
 import { DurableObject } from 'cloudflare:workers'
 import { contact } from './contact.mjs'
 
@@ -20,13 +22,30 @@ export class Inbox extends DurableObject {
       return true
     })
   }
+  async fetch(req){return mediaRequest(this.ctx.storage.kv,req)}
+  readStudio(){
+    return {revision:this.ctx.storage.kv.get('_rev')??0,draft:this.ctx.storage.kv.get('_draft')??initial.draft,live:this.live(),pending:this.ctx.storage.kv.get('_pending')??false}
+  }
+  live(){return this.ctx.storage.kv.get('_live')??initial.live}
+  messages(){return this.db.exec('SELECT * FROM inquiries ORDER BY id DESC LIMIT 100').toArray()}
+  writeStudio(revision,state,publish){
+    return this.ctx.storage.transactionSync(()=>{
+      const result=saveVersion(this.readStudio(),revision,state,publish)
+      if(!result)return null
+      this.ctx.storage.kv.put('_rev',result.revision)
+      this.ctx.storage.kv.put('_draft',result.draft)
+      this.ctx.storage.kv.put('_pending',result.pending)
+      if(publish)this.ctx.storage.kv.put('_live',result.live)
+      return {revision:result.revision,pending:result.pending}
+    })
+  }
   async alarm() {
     this.db.exec('DELETE FROM limits WHERE expires <= ?',Date.now())
   }
 }
 export default {
   async fetch(req,env) {
-    if(new URL(req.url).pathname !== '/api/contact') return new Response('Page not found',{status:404})
+    if(new URL(req.url).pathname !== '/api/contact') return studio(req,env)
     return contact(req,async data=>{
       const ip = req.headers.get('CF-Connecting-IP') || 'local'
       const bytes = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip))
